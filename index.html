@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sacred Word | Ultimate Premium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;600&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&family=Montserrat:wght@100;300;700&family=Tenor+Sans&family=Alex+Brush&family=Playfair+Display:ital@0;1&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg: #050505;
+            --text: #ffffff;
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent: #d4af37;
+            --sidebar-bg: rgba(10, 10, 10, 0.95);
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --font-main: 'Cormorant Garamond', serif;
+            --dropdown-bg: rgba(15, 15, 15, 0.98);
+        }
+
+        body.white-theme {
+            --bg: #f8f9fa;
+            --text: #1a1a1a;
+            --glass-border: rgba(0, 0, 0, 0.08);
+            --sidebar-bg: rgba(255, 255, 255, 0.95);
+            --card-bg: rgba(0, 0, 0, 0.03);
+            --accent: #b8860b;
+            --dropdown-bg: rgba(255, 255, 255, 0.98);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; transition: background 0.4s, color 0.4s, transform 0.3s ease; }
+        body { background-color: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; height: 100vh; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+
+        .bg-glow { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+        .orb { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.1; animation: pulse 15s infinite alternate ease-in-out; }
+        .orb-1 { width: 450px; height: 450px; background: #3b82f6; top: -10%; left: -10%; }
+        .orb-2 { width: 550px; height: 550px; background: var(--accent); bottom: -10%; right: -10%; }
+        @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.1) translate(10px, 10px); } }
+
+        .display-container { width: 85%; max-width: 900px; text-align: center; z-index: 10; position: relative; }
+        #quote-text { 
+            font-family: var(--font-main); font-size: clamp(1.5rem, 4.5vw, 2.8rem); 
+            line-height: 1.5; margin-bottom: 25px; font-weight: 300; min-height: 120px;
+            transition: filter 0.6s ease, opacity 0.6s ease, transform 0.6s ease;
+        }
+        #quote-ref { font-size: 0.7rem; letter-spacing: 0.4em; text-transform: uppercase; opacity: 0.6; font-family: 'Montserrat', sans-serif; font-weight: 700; }
+
+        .top-nav { position: fixed; top: 30px; right: 30px; display: flex; gap: 12px; z-index: 1001; }
+        .nav-btn { background: var(--card-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(20px); width: 45px; height: 45px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .nav-btn:hover { border-color: var(--accent); transform: translateY(-2px); }
+        .nav-btn svg { width: 18px; height: 18px; stroke: var(--text); fill: none; stroke-width: 1.5; }
+
+        .sidebar { position: fixed; top: 0; right: -400px; width: 360px; height: 100%; background: var(--sidebar-bg); backdrop-filter: blur(40px); border-left: 1px solid var(--glass-border); z-index: 2000; padding: 40px 25px; overflow-y: auto; }
+        .sidebar.active { right: 0; box-shadow: -10px 0 30px rgba(0,0,0,0.3); }
+
+        label { font-size: 9px; letter-spacing: 1.5px; opacity: 0.5; font-weight: 700; margin-top: 20px; display: block; text-transform: uppercase; }
+        .custom-select { position: relative; margin-top: 8px; }
+        .select-trigger { background: var(--card-bg); border: 1px solid var(--glass-border); padding: 12px 16px; border-radius: 10px; cursor: pointer; display: flex; justify-content: space-between; font-size: 13px; }
+        .dropdown { position: absolute; top: calc(100% + 5px); left: 0; width: 100%; background: var(--dropdown-bg); border: 1px solid var(--glass-border); border-radius: 10px; z-index: 2100; display: none; overflow: hidden; }
+        .dropdown.open { display: block; }
+
+        .search-wrapper { padding: 8px; border-bottom: 1px solid var(--glass-border); position: sticky; top: 0; background: inherit; z-index: 2; }
+        .inner-search { width: 100%; background: rgba(125,125,125,0.1); border: 1px solid var(--glass-border); padding: 8px 12px; border-radius: 6px; color: var(--text); font-size: 12px; outline: none; }
+        
+        .options-list { max-height: 180px; overflow-y: auto; scrollbar-width: thin; }
+        .opt { padding: 10px 16px; font-size: 12px; cursor: pointer; }
+        .opt:hover { background: var(--accent); color: white; }
+
+        .btn-apply { background: var(--accent); color: white; border: none; width: 100%; padding: 16px; border-radius: 12px; font-weight: 800; font-size: 11px; letter-spacing: 2px; cursor: pointer; margin-top: 30px; text-transform: uppercase; }
+
+        /* Animation States */
+        .ani-blur { filter: blur(15px); opacity: 0; transform: translateY(10px); }
+        .key-hint { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); font-size: 9px; opacity: 0.3; letter-spacing: 2px; text-transform: uppercase; text-align: center; line-height: 2; }
+    </style>
+</head>
+<body id="main-body">
+
+    <div class="bg-glow"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+
+    <div class="top-nav">
+        <div class="nav-btn" onclick="toggleTheme()" title="Theme"><svg id="theme-icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg></div>
+        <div class="nav-btn" onclick="randomizeVerse()" title="Randomize"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg></div>
+        <div class="nav-btn" onclick="toggleSidebar()" title="Settings"><svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg></div>
+    </div>
+
+    <div class="sidebar" id="sidebar">
+        <h2 style="font-family: 'Tenor Sans'; font-size: 1.2rem; letter-spacing: 1px;">Sacred Config</h2>
+        
+        <label>Language (Google Translate)</label>
+        <div class="custom-select">
+            <div class="select-trigger" onclick="toggleDropdown('langOpts')"><span id="langVal">English</span></div>
+            <div id="langOpts" class="dropdown">
+                <div class="options-list">
+                    <div class="opt" onclick="setLanguage('en', 'English')">English</div>
+                    <div class="opt" onclick="setLanguage('id', 'Indonesian')">Indonesian</div>
+                    <div class="opt" onclick="setLanguage('jw', 'Javanese')">Javanese</div>
+                    <div class="opt" onclick="setLanguage('ar', 'Arabic')">Arabic</div>
+                </div>
+            </div>
+        </div>
+
+        <label>Bible Edition</label>
+        <div class="custom-select">
+            <div class="select-trigger" onclick="toggleDropdown('verOpts')"><span id="verVal">KJV</span></div>
+            <div id="verOpts" class="dropdown">
+                <div class="options-list">
+                    <div class="opt" onclick="selectOpt('ver', 'kjv', 'King James')">KJV</div>
+                    <div class="opt" onclick="selectOpt('ver', 'asv', 'American Standard')">ASV</div>
+                </div>
+            </div>
+        </div>
+
+        <label>Book Selection</label>
+        <div class="custom-select">
+            <div class="select-trigger" onclick="toggleDropdown('bookOpts')"><span id="bookVal">Genesis</span></div>
+            <div id="bookOpts" class="dropdown">
+                <div class="search-wrapper"><input type="text" class="inner-search" placeholder="Search book..." onkeyup="filterItems(this)"></div>
+                <div class="options-list" id="bookItems"></div>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div>
+                <label>Chapter</label>
+                <div class="custom-select">
+                    <div class="select-trigger" onclick="toggleDropdown('chOpts')"><span id="chVal">1</span></div>
+                    <div id="chOpts" class="dropdown">
+                        <div class="search-wrapper"><input type="text" class="inner-search" placeholder="#" onkeyup="filterItems(this)"></div>
+                        <div class="options-list" id="chItems"></div>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <label>Verse</label>
+                <div class="custom-select">
+                    <div class="select-trigger" onclick="toggleDropdown('vsOpts')"><span id="vsVal">1</span></div>
+                    <div id="vsOpts" class="dropdown">
+                        <div class="search-wrapper"><input type="text" class="inner-search" placeholder="#" onkeyup="filterItems(this)"></div>
+                        <div class="options-list" id="vsItems"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <label>Typography Style</label>
+        <div class="custom-select">
+            <div class="select-trigger" onclick="toggleDropdown('fontOpts')"><span id="fontVal">Cormorant Garamond</span></div>
+            <div id="fontOpts" class="dropdown">
+                <div class="options-list">
+                    <div class="opt" style="font-family: 'Cormorant Garamond'" onclick="updateStyle('font', 'Cormorant Garamond')">Cormorant Garamond</div>
+                    <div class="opt" style="font-family: 'Tenor Sans'" onclick="updateStyle('font', 'Tenor Sans')">Tenor Sans</div>
+                    <div class="opt" style="font-family: 'Playfair Display'" onclick="updateStyle('font', 'Playfair Display')">Playfair Display</div>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-apply" onclick="applySelection()">Synchronize</button>
+    </div>
+
+    <div class="display-container">
+        <h1 id="quote-text">"Wait on the Lord..."</h1>
+        <p id="quote-ref">— Loading Verse</p>
+    </div>
+
+    <div class="key-hint">
+        ← → Switch Verse & Chapter • ↑ ↓ Switch Books<br>
+        [R] Randomize • [S] Settings
+    </div>
+
+    <script>
+        const BIBLE_STRUCTURE = { "Genesis": 50, "Exodus": 40, "Leviticus": 27, "Numbers": 36, "Deuteronomy": 34, "Joshua": 24, "Judges": 21, "Ruth": 4, "1 Samuel": 31, "2 Samuel": 24, "1 Kings": 22, "2 Kings": 25, "1 Chronicles": 29, "2 Chronicles": 36, "Ezra": 10, "Nehemiah": 13, "Esther": 10, "Job": 42, "Psalms": 150, "Proverbs": 31, "Ecclesiastes": 12, "Song of Solomon": 8, "Isaiah": 66, "Jeremiah": 52, "Lamentations": 5, "Ezekiel": 48, "Daniel": 12, "Hosea": 14, "Joel": 3, "Amos": 9, "Obadiah": 1, "Jonah": 4, "Micah": 7, "Nahum": 3, "Habakkuk": 3, "Zephaniah": 3, "Haggai": 2, "Zechariah": 14, "Malachi": 4, "Matthew": 28, "Mark": 16, "Luke": 24, "John": 21, "Acts": 28, "Romans": 16, "1 Corinthians": 16, "2 Corinthians": 13, "Galatians": 6, "Ephesians": 6, "Philippians": 4, "Colossians": 4, "1 Thessalonians": 5, "2 Thessalonians": 3, "1 Timothy": 6, "2 Timothy": 4, "Titus": 3, "Philemon": 1, "Hebrews": 13, "James": 5, "1 Peter": 5, "2 Peter": 3, "1 John": 5, "2 John": 1, "3 John": 1, "Jude": 1, "Revelation": 22 };
+        const BOOKS = Object.keys(BIBLE_STRUCTURE);
+        let cur = { ver: 'kjv', book: 'Genesis', ch: 1, vs: 1, maxVs: 31, lang: 'en' };
+
+        // --- CORE FETCH WITH SMOOTH BLUR ---
+        async function fetchBible() {
+            const textEl = document.getElementById('quote-text');
+            const refEl = document.getElementById('quote-ref');
+            
+            textEl.classList.add('ani-blur');
+            
+            try {
+                const res = await fetch(`https://bible-api.com/${cur.book}+${cur.ch}:${cur.vs}?translation=${cur.ver}`);
+                const data = await res.json();
+                
+                const translated = await translateText(data.text.trim(), cur.lang);
+
+                setTimeout(() => {
+                    textEl.innerText = `"${translated}"`;
+                    refEl.innerText = `— ${data.reference} (${cur.ver.toUpperCase()})`;
+                    textEl.classList.remove('ani-blur');
+                    updateSideDisplay();
+                }, 400);
+            } catch(e) { 
+                textEl.innerText = "The connection is weak, but faith is strong."; 
+                textEl.classList.remove('ani-blur');
+            }
+        }
+
+        async function translateText(text, targetLang) {
+            if (targetLang === 'en') return text;
+            try {
+                const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${targetLang}&dt=t&q=${encodeURI(text)}`;
+                const res = await fetch(url);
+                const data = await res.json();
+                return data[0].map(x => x[0]).join("");
+            } catch (e) { return text; }
+        }
+
+        // --- SMART NAVIGATION LOGIC ---
+        async function navVerse(dir) {
+            cur.vs += dir;
+            
+            if (cur.vs > cur.maxVs) { // Next Chapter
+                cur.vs = 1;
+                cur.ch++;
+                if (cur.ch > BIBLE_STRUCTURE[cur.book]) { // Next Book
+                    cur.ch = 1;
+                    let idx = (BOOKS.indexOf(cur.book) + 1) % BOOKS.length;
+                    cur.book = BOOKS[idx];
+                }
+                await syncVersesAndFetch();
+            } else if (cur.vs < 1) { // Prev Chapter
+                cur.ch--;
+                if (cur.ch < 1) { // Prev Book
+                    let idx = BOOKS.indexOf(cur.book) - 1;
+                    if (idx < 0) idx = BOOKS.length - 1;
+                    cur.book = BOOKS[idx];
+                    cur.ch = BIBLE_STRUCTURE[cur.book];
+                }
+                await syncVersesAndFetch(true); // true to set to last verse
+            } else {
+                fetchBible();
+            }
+        }
+
+        function navBook(dir) {
+            let idx = BOOKS.indexOf(cur.book) + dir;
+            if (idx >= BOOKS.length) idx = 0;
+            if (idx < 0) idx = BOOKS.length - 1;
+            cur.book = BOOKS[idx];
+            cur.ch = 1;
+            cur.vs = 1;
+            syncVersesAndFetch();
+        }
+
+        async function syncVersesAndFetch(setLast = false) {
+            await updateVsCount();
+            if (setLast) cur.vs = cur.maxVs;
+            renderChapters();
+            fetchBible();
+        }
+
+        function updateSideDisplay() {
+            document.getElementById('bookVal').innerText = cur.book;
+            document.getElementById('chVal').innerText = cur.ch;
+            document.getElementById('vsVal').innerText = cur.vs;
+        }
+
+        // --- UI HELPERS ---
+        function toggleDropdown(id) {
+            const el = document.getElementById(id);
+            const wasOpen = el.classList.contains('open');
+            document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('open'));
+            if (!wasOpen) el.classList.add('open');
+            event.stopPropagation();
+        }
+
+        function selectOpt(type, val, label) {
+            cur[type] = (type === 'book' || type === 'ver') ? val : parseInt(val);
+            if (type === 'book') { cur.ch = 1; cur.vs = 1; renderChapters(); updateVsCount().then(fetchBible); }
+            else if (type === 'ch') { cur.vs = 1; updateVsCount().then(fetchBible); }
+            else if (type === 'vs') { fetchBible(); }
+            updateSideDisplay();
+        }
+
+        async function updateVsCount() {
+            try {
+                const res = await fetch(`https://bible-api.com/${cur.book}+${cur.ch}?translation=${cur.ver}`);
+                const data = await res.json();
+                cur.maxVs = data.verses.length;
+                const container = document.getElementById('vsItems'); container.innerHTML = "";
+                for(let i=1; i<=cur.maxVs; i++) {
+                    const item = document.createElement('div'); item.className = 'opt'; item.innerText = i;
+                    item.onclick = () => selectOpt('vs', i);
+                    container.appendChild(item);
+                }
+            } catch(e) {}
+        }
+
+        function renderBooks() {
+            const container = document.getElementById('bookItems'); container.innerHTML = "";
+            BOOKS.forEach(b => {
+                const item = document.createElement('div'); item.className = 'opt'; item.innerText = b;
+                item.onclick = () => selectOpt('book', b);
+                container.appendChild(item);
+            });
+        }
+
+        function renderChapters() {
+            const container = document.getElementById('chItems'); container.innerHTML = "";
+            for(let i=1; i<=BIBLE_STRUCTURE[cur.book]; i++) {
+                const item = document.createElement('div'); item.className = 'opt'; item.innerText = i;
+                item.onclick = () => selectOpt('ch', i);
+                container.appendChild(item);
+            }
+        }
+
+        function filterItems(input) {
+            const val = input.value.toLowerCase();
+            input.closest('.dropdown').querySelectorAll('.opt').forEach(opt => {
+                opt.style.display = opt.innerText.toLowerCase().includes(val) ? 'block' : 'none';
+            });
+        }
+
+        function setLanguage(lang, label) { cur.lang = lang; document.getElementById('langVal').innerText = label; fetchBible(); }
+        function toggleTheme() { document.body.classList.toggle('white-theme'); }
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); }
+        function applySelection() { fetchBible(); toggleSidebar(); }
+        function randomizeVerse() {
+            cur.book = BOOKS[Math.floor(Math.random() * BOOKS.length)];
+            cur.ch = Math.floor(Math.random() * BIBLE_STRUCTURE[cur.book]) + 1;
+            syncVersesAndFetch().then(() => {
+                cur.vs = Math.floor(Math.random() * cur.maxVs) + 1;
+                fetchBible();
+            });
+        }
+        function updateStyle(type, val) { document.documentElement.style.setProperty('--font-main', val); document.getElementById('fontVal').innerText = val; }
+
+        // --- GLOBAL EVENTS ---
+        window.onclick = () => document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('open'));
+        window.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT') return;
+            switch(e.key) {
+                case 'ArrowRight': navVerse(1); break;
+                case 'ArrowLeft': navVerse(-1); break;
+                case 'ArrowUp': navBook(-1); break;
+                case 'ArrowDown': navBook(1); break;
+                case 'r': case 'R': randomizeVerse(); break;
+                case 's': case 'S': toggleSidebar(); break;
+            }
+        });
+
+        // Init
+        renderBooks(); renderChapters(); updateVsCount().then(fetchBible);
+    </script>
+</body>
+</html>
